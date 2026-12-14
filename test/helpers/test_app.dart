@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:koshilc_user/app/app.dart';
 import 'package:koshilc_user/app/di/injection.dart';
 import 'package:koshilc_user/app/router/app_router.dart';
-import 'package:koshilc_user/app/router/app_routes.dart';
+import 'package:koshilc_user/core/router/app_routes.dart';
 import 'package:koshilc_user/features/onboarding/data/repositories/in_memory_onboarding_repository.dart';
 import 'package:koshilc_user/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:koshilc_user/features/onboarding/presentation/cubit/onboarding_cubit.dart';

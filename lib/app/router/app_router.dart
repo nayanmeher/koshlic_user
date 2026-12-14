@@ -14,7 +14,7 @@ import '../../features/splash/presentation/cubit/splash_cubit.dart';
 import '../../features/splash/presentation/pages/splash_screen.dart';
 import '../../features/wishlist/presentation/pages/wishlist_screen.dart';
 import '../di/injection.dart';
-import 'app_routes.dart';
+import '../../core/router/app_routes.dart';
 import 'app_shell.dart';
 
 /// Builds the app's [GoRouter].

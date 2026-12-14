@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:koshilc_user/app/di/injection.dart';
 import 'package:koshilc_user/app/router/app_router.dart';
-import 'package:koshilc_user/app/router/app_routes.dart';
+import 'package:koshilc_user/core/router/app_routes.dart';
 import 'package:koshilc_user/features/cart/presentation/pages/cart_screen.dart';
 import 'package:koshilc_user/features/explore/presentation/pages/explore_screen.dart';
 import 'package:koshilc_user/features/home/presentation/pages/home_screen.dart';

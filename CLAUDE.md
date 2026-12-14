@@ -3,6 +3,8 @@
 Koshalic is a multi-vendor marketplace Android app for Sambalpuri and Indian ethnic fashion.
 Stack: Flutter, Clean Architecture, BLoC/Cubit, GetIt, GoRouter, Dio. Supabase is the planned backend.
 
+Follow the architecture rules in `docs/architecture.md` (layers, folders, naming, repository and use-case conventions). `test/architecture/layer_rules_test.dart` enforces its import rules.
+
 ## Development tracker
 
 `Koshalic_Development_Tracker.xlsx` in the project root is the central development tracking document. Keep it current:

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:koshilc_user/app/router/app_routes.dart';
+import 'package:koshilc_user/core/router/app_routes.dart';
 
 void main() {
   group('AppRoutes', () {
