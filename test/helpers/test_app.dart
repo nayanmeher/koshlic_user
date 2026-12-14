@@ -1,0 +1,62 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:koshilc_user/app/app.dart';
+import 'package:koshilc_user/app/di/injection.dart';
+import 'package:koshilc_user/app/router/app_router.dart';
+import 'package:koshilc_user/app/router/app_routes.dart';
+import 'package:koshilc_user/features/onboarding/data/repositories/in_memory_onboarding_repository.dart';
+import 'package:koshilc_user/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:koshilc_user/features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:koshilc_user/features/splash/presentation/cubit/splash_cubit.dart';
+import 'package:material_ui/material_ui.dart';
+
+const testSplashDuration = Duration(milliseconds: 100);
+
+/// Registers the dependencies the router needs, with a short splash.
+OnboardingRepository registerTestDependencies({
+  OnboardingRepository? onboardingRepository,
+}) {
+  final repository = onboardingRepository ?? InMemoryOnboardingRepository();
+  getIt
+    ..registerSingleton<OnboardingRepository>(repository)
+    ..registerFactory<SplashCubit>(
+      () => SplashCubit(
+        getIt<OnboardingRepository>(),
+        minimumDisplayDuration: testSplashDuration,
+      ),
+    )
+    ..registerFactory<OnboardingCubit>(
+      () => OnboardingCubit(getIt<OnboardingRepository>()),
+    );
+  return repository;
+}
+
+/// Uses a typical Android phone viewport (393 x 852 dp).
+void usePhoneViewport(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(1080, 2340)
+    ..devicePixelRatio = 2.75;
+  addTearDown(tester.view.reset);
+}
+
+/// Pumps the full app at [initialLocation].
+Future<void> pumpKoshalicApp(
+  WidgetTester tester, {
+  String initialLocation = AppRoutes.splash,
+}) async {
+  usePhoneViewport(tester);
+  final router = AppRouter.create(initialLocation: initialLocation);
+  addTearDown(router.dispose);
+  await tester.pumpWidget(KoshalicApp(router: router));
+  await tester.pump();
+}
+
+/// Advances time without waiting for endless animations (the brand loader
+/// repeats forever, so `pumpAndSettle` would time out).
+Future<void> pumpFor(WidgetTester tester, Duration duration) async {
+  const step = Duration(milliseconds: 50);
+  var elapsed = Duration.zero;
+  while (elapsed < duration) {
+    await tester.pump(step);
+    elapsed += step;
+  }
+}
