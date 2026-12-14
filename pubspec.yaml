@@ -62,6 +62,13 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # Asset folders and naming rules: see docs/assets.md.
+  # Density variants (2.0x/, 3.0x/) inside these folders are picked up automatically.
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/patterns/
+
   # Bundled so typography renders identically offline and in tests.
   # Licensed under the SIL Open Font License (see assets/fonts/OFL-*.txt).
   fonts:

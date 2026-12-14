@@ -62,6 +62,8 @@ lib/
 
 Only create the folders a feature needs. A feature with no data yet, such as today's placeholder tabs, has just `presentation/pages/`. `features/onboarding/` is the reference implementation of all three layers.
 
+Bundled files (fonts, images, icons, patterns) live in `assets/` at the project root. Their folders, naming and formats are in [assets.md](assets.md).
+
 ## 3. Dependency rules
 
 | From | May import | Must not import |
