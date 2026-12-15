@@ -5,16 +5,30 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/widgets.dart';
 import '../../features/auth/presentation/cubit/sign_in_cubit.dart';
 import '../../features/auth/presentation/pages/sign_in_screen.dart';
+import '../../features/cart/presentation/cubit/cart_cubit.dart';
 import '../../features/cart/presentation/pages/cart_screen.dart';
+import '../../features/catalog/domain/entities/product_query.dart';
+import '../../features/explore/presentation/cubit/explore_cubit.dart';
 import '../../features/explore/presentation/pages/explore_screen.dart';
+import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/home/presentation/pages/home_screen.dart';
+import '../../features/notifications/presentation/cubit/notifications_cubit.dart';
+import '../../features/notifications/presentation/pages/notifications_screen.dart';
 import '../../features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import '../../features/onboarding/presentation/pages/onboarding_screen.dart';
+import '../../features/product_details/presentation/cubit/product_details_cubit.dart';
 import '../../features/product_details/presentation/pages/product_details_screen.dart';
+import '../../features/product_listing/presentation/cubit/product_listing_cubit.dart';
+import '../../features/product_listing/presentation/pages/product_listing_screen.dart';
 import '../../features/profile/presentation/cubit/account_cubit.dart';
 import '../../features/profile/presentation/pages/profile_screen.dart';
 import '../../features/splash/presentation/cubit/splash_cubit.dart';
+import '../../features/search/presentation/cubit/search_cubit.dart';
+import '../../features/search/presentation/pages/search_screen.dart';
 import '../../features/splash/presentation/pages/splash_screen.dart';
+import '../../features/vendor_storefront/presentation/cubit/vendor_storefront_cubit.dart';
+import '../../features/vendor_storefront/presentation/pages/vendor_storefront_screen.dart';
+import '../../features/wishlist/presentation/cubit/wishlist_cubit.dart';
 import '../../features/wishlist/presentation/pages/wishlist_screen.dart';
 import '../di/injection.dart';
 import '../../core/router/app_routes.dart';
@@ -49,8 +63,56 @@ abstract final class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.productDetails,
-          builder: (context, state) => ProductDetailsScreen(
-            productId: state.pathParameters[AppRoutes.productIdParam]!,
+          builder: (context, state) {
+            final productId = state.pathParameters[AppRoutes.productIdParam]!;
+            return BlocProvider(
+              create: (_) =>
+                  getIt<ProductDetailsCubit>(param1: productId)..load(),
+              child: ProductDetailsScreen(productId: productId),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.productListing,
+          builder: (context, state) {
+            final params = state.uri.queryParameters;
+            final query = ProductQuery(
+              categoryId: params[AppRoutes.categoryParam],
+              editId: params[AppRoutes.editParam],
+              sort:
+                  ProductSort.values.asNameMap()[params[AppRoutes.sortParam]] ??
+                  ProductSort.featured,
+            );
+            return BlocProvider(
+              create: (_) => getIt<ProductListingCubit>(
+                param1: params[AppRoutes.titleParam] ?? 'Shop',
+                param2: query,
+              )..load(),
+              child: const ProductListingScreen(),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.vendorStorefront,
+          builder: (context, state) => BlocProvider(
+            create: (_) => getIt<VendorStorefrontCubit>(
+              param1: state.pathParameters[AppRoutes.vendorIdParam]!,
+            )..load(),
+            child: const VendorStorefrontScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.search,
+          builder: (context, state) => BlocProvider(
+            create: (_) => getIt<SearchCubit>()..loadRecentSearches(),
+            child: const SearchScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.notifications,
+          builder: (context, state) => BlocProvider(
+            create: (_) => getIt<NotificationsCubit>()..load(),
+            child: const NotificationsScreen(),
           ),
         ),
         GoRoute(
@@ -64,10 +126,34 @@ abstract final class AppRouter {
           pageBuilder: (context, state, shell) =>
               _fadePage(state, AppShell(navigationShell: shell)),
           branches: [
-            _tab(AppRoutes.home, const HomeScreen()),
-            _tab(AppRoutes.explore, const ExploreScreen()),
-            _tab(AppRoutes.wishlist, const WishlistScreen()),
-            _tab(AppRoutes.cart, const CartScreen()),
+            _tab(
+              AppRoutes.home,
+              BlocProvider(
+                create: (_) => getIt<HomeCubit>()..load(),
+                child: const HomeScreen(),
+              ),
+            ),
+            _tab(
+              AppRoutes.explore,
+              BlocProvider(
+                create: (_) => getIt<ExploreCubit>()..load(),
+                child: const ExploreScreen(),
+              ),
+            ),
+            _tab(
+              AppRoutes.wishlist,
+              BlocProvider(
+                create: (_) => getIt<WishlistCubit>()..watch(),
+                child: const WishlistScreen(),
+              ),
+            ),
+            _tab(
+              AppRoutes.cart,
+              BlocProvider(
+                create: (_) => getIt<CartCubit>()..watch(),
+                child: const CartScreen(),
+              ),
+            ),
             _tab(
               AppRoutes.profile,
               BlocProvider(

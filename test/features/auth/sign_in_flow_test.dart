@@ -48,8 +48,14 @@ void main() {
     expect(find.byType(SignInScreen), findsNothing);
     expect(find.text('Signed in as asha@example.in.'), findsOneWidget);
 
+    // Sign out sits below the profile menu.
+    await tester.scrollUntilVisible(find.text('Sign out'), 200);
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.widgetWithText(FilledButton, 'Sign in'),
+      -200,
+    );
     expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
   });
 }

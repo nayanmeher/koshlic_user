@@ -1,5 +1,23 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:koshilc_user/features/cart/domain/repositories/cart_repository.dart';
+import 'package:koshilc_user/features/cart/presentation/cubit/cart_cubit.dart';
+import 'package:koshilc_user/features/catalog/data/repositories/in_memory_product_repository.dart';
+import 'package:koshilc_user/features/catalog/domain/entities/product_query.dart';
+import 'package:koshilc_user/features/catalog/domain/repositories/product_repository.dart';
+import 'package:koshilc_user/features/explore/presentation/cubit/explore_cubit.dart';
+import 'package:koshilc_user/features/home/presentation/cubit/home_cubit.dart';
+import 'package:koshilc_user/features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:koshilc_user/features/product_details/presentation/cubit/product_details_cubit.dart';
+import 'package:koshilc_user/features/product_listing/presentation/cubit/product_listing_cubit.dart';
+import 'package:koshilc_user/features/search/data/repositories/search_history_repository_impl.dart';
+import 'package:koshilc_user/features/search/domain/repositories/search_history_repository.dart';
+import 'package:koshilc_user/features/search/presentation/cubit/search_cubit.dart';
+import 'package:koshilc_user/features/vendor_storefront/presentation/cubit/vendor_storefront_cubit.dart';
+import 'package:koshilc_user/features/wishlist/domain/repositories/wishlist_repository.dart';
+import 'package:koshilc_user/features/wishlist/domain/usecases/move_wishlist_item_to_bag.dart';
+import 'package:koshilc_user/features/wishlist/presentation/cubit/wishlist_cubit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:koshilc_user/app/di/injection.dart';
 import 'package:koshilc_user/core/config/app_config.dart';
@@ -53,6 +71,35 @@ void main() {
     expect(onboarding, isNot(same(getIt<OnboardingCubit>())));
 
     await Future.wait([first.close(), second.close(), onboarding.close()]);
+  });
+
+  test('registers the shopping repositories and cubits', () async {
+    expect(getIt<ProductRepository>(), isA<InMemoryProductRepository>());
+    expect(getIt<ProductRepository>(), same(getIt<ProductRepository>()));
+    expect(getIt<CartRepository>(), same(getIt<CartRepository>()));
+    expect(getIt<WishlistRepository>(), same(getIt<WishlistRepository>()));
+    expect(
+      getIt<SearchHistoryRepository>(),
+      isA<SearchHistoryRepositoryImpl>(),
+    );
+    expect(getIt<MoveWishlistItemToBag>(), isA<MoveWishlistItemToBag>());
+
+    final cubits = <Cubit<Object?>>[
+      getIt<HomeCubit>(),
+      getIt<ExploreCubit>(),
+      getIt<SearchCubit>(),
+      getIt<WishlistCubit>(),
+      getIt<CartCubit>(),
+      getIt<NotificationsCubit>(),
+      getIt<ProductDetailsCubit>(param1: 'sbp-001'),
+      getIt<VendorStorefrontCubit>(param1: 'v-1'),
+      getIt<ProductListingCubit>(
+        param1: 'Sarees',
+        param2: const ProductQuery(),
+      ),
+    ];
+    expect(getIt<HomeCubit>(), isNot(same(cubits.first)));
+    await Future.wait([for (final c in cubits) c.close()]);
   });
 
   test('registers no Supabase client until one is configured', () {

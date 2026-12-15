@@ -23,6 +23,7 @@ class ProductImage extends StatelessWidget {
     this.showShadow = false,
     this.overlay,
     this.semanticLabel,
+    this.placeholderAlignment = Alignment.center,
   }) : assert(
          imageUrl == null || assetPath == null,
          'Provide either imageUrl or assetPath, not both.',
@@ -40,6 +41,10 @@ class ProductImage extends StatelessWidget {
   /// Optional layer drawn above the image, e.g. a wishlist button or badge.
   final Widget? overlay;
   final String? semanticLabel;
+
+  /// Where the placeholder's icon and label sit, so they can be moved
+  /// clear of text drawn in [overlay].
+  final Alignment placeholderAlignment;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +76,10 @@ class ProductImage extends StatelessWidget {
   }
 
   Widget _buildImage() {
-    final placeholder = ImagePlaceholder(label: placeholderLabel);
+    final placeholder = ImagePlaceholder(
+      label: placeholderLabel,
+      alignment: placeholderAlignment,
+    );
 
     Widget errorBuilder(BuildContext _, Object _, StackTrace? _) => placeholder;
 
@@ -99,9 +107,14 @@ class ProductImage extends StatelessWidget {
 
 /// Warm beige placeholder with an Ikat texture and a visible asset label.
 class ImagePlaceholder extends StatelessWidget {
-  const ImagePlaceholder({super.key, required this.label});
+  const ImagePlaceholder({
+    super.key,
+    required this.label,
+    this.alignment = Alignment.center,
+  });
 
   final String label;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -115,32 +128,53 @@ class ImagePlaceholder extends StatelessWidget {
       ),
       child: IkatPattern(
         opacity: 0.18,
-        child: Center(
+        child: Align(
+          alignment: alignment,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.photo_camera_back_outlined,
-                  color: AppColors.gold,
-                  size: 28,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                    letterSpacing: 0.4,
-                  ),
-                ),
-              ],
+            // Scales down inside small thumbnails instead of overflowing.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: _PlaceholderContent(label: label),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _PlaceholderContent extends StatelessWidget {
+  const _PlaceholderContent({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 200),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.photo_camera_back_outlined,
+            color: AppColors.gold,
+            size: 28,
+          ),
+          if (label.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+                letterSpacing: 0.4,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

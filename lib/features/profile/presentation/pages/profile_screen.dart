@@ -50,19 +50,89 @@ class ProfileScreen extends StatelessWidget {
                   AppButton.primary(
                     label: 'Sign in',
                     onPressed: () => context.push(AppRoutes.signIn),
-                  )
-                else
+                  ),
+                const SizedBox(height: AppSpacing.lg),
+                _MenuSection(
+                  title: 'Shopping',
+                  items: [
+                    _MenuItem(
+                      icon: Icons.receipt_long_outlined,
+                      label: 'My orders',
+                      onTap: () => _comingSoon(context, 'Order history'),
+                    ),
+                    _MenuItem(
+                      icon: Icons.favorite_border_rounded,
+                      label: 'Wishlist',
+                      onTap: () => context.go(AppRoutes.wishlist),
+                    ),
+                    _MenuItem(
+                      icon: Icons.shopping_bag_outlined,
+                      label: 'Bag',
+                      onTap: () => context.go(AppRoutes.cart),
+                    ),
+                  ],
+                ),
+                _MenuSection(
+                  title: 'Account',
+                  items: [
+                    _MenuItem(
+                      icon: Icons.location_on_outlined,
+                      label: 'Saved addresses',
+                      onTap: () => _comingSoon(context, 'Saved addresses'),
+                    ),
+                    _MenuItem(
+                      icon: Icons.notifications_none_rounded,
+                      label: 'Notifications',
+                      onTap: () => context.push(AppRoutes.notifications),
+                    ),
+                    _MenuItem(
+                      icon: Icons.settings_outlined,
+                      label: 'Settings',
+                      onTap: () => _comingSoon(context, 'Settings'),
+                    ),
+                  ],
+                ),
+                _MenuSection(
+                  title: 'Help',
+                  items: [
+                    _MenuItem(
+                      icon: Icons.support_agent_outlined,
+                      label: 'Help and support',
+                      onTap: () => _comingSoon(context, 'Help and support'),
+                    ),
+                    _MenuItem(
+                      icon: Icons.info_outline_rounded,
+                      label: 'About Koshalic',
+                      onTap: () => showAboutDialog(
+                        context: context,
+                        applicationName: 'Koshalic',
+                        applicationLegalese:
+                            'Sambalpuri and Indian handloom, direct from '
+                            'the weavers.',
+                      ),
+                    ),
+                  ],
+                ),
+                if (user != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
                   AppButton.secondary(
                     label: 'Sign out',
                     isLoading: state.status == AccountStatus.signingOut,
                     onPressed: context.read<AccountCubit>().signOut,
                   ),
+                ],
               ],
             ),
           );
         },
       ),
     );
+  }
+
+  static void _comingSoon(BuildContext context, String feature) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('$feature is coming soon.')));
   }
 
   static String _greeting(String? fullName) {
@@ -100,6 +170,69 @@ class _AccountCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MenuItem {
+  const _MenuItem({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+}
+
+/// A titled group of profile shortcuts in a rounded card.
+class _MenuSection extends StatelessWidget {
+  const _MenuSection({required this.title, required this.items});
+
+  final String title;
+  final List<_MenuItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(
+              left: AppSpacing.xxs,
+              bottom: AppSpacing.xs,
+            ),
+            child: Text(title.toUpperCase(), style: AppTypography.overline),
+          ),
+          Material(
+            color: AppColors.white,
+            clipBehavior: Clip.antiAlias,
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.lgAll,
+              side: BorderSide(color: AppColors.divider),
+            ),
+            child: Column(
+              children: [
+                for (final (index, item) in items.indexed) ...[
+                  if (index > 0) const Divider(indent: 56),
+                  ListTile(
+                    leading: Icon(item.icon, color: AppColors.maroon),
+                    title: Text(item.label, style: AppTypography.bodyLarge),
+                    trailing: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textMuted,
+                    ),
+                    onTap: item.onTap,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

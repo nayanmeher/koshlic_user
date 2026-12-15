@@ -14,6 +14,10 @@ void main() {
         AppRoutes.cart,
         AppRoutes.profile,
         AppRoutes.signIn,
+        AppRoutes.search,
+        AppRoutes.notifications,
+        AppRoutes.vendorStorefront,
+        AppRoutes.productListing,
       ];
       expect(paths.toSet(), hasLength(paths.length));
       expect(paths.every((p) => p.startsWith('/')), isTrue);
@@ -29,6 +33,32 @@ void main() {
         AppRoutes.productDetailsPath('saree 01/red'),
         '/product/saree%2001%2Fred',
       );
+    });
+
+    test('vendorStorefrontPath builds and encodes the location', () {
+      expect(AppRoutes.vendorStorefront, '/vendor/:vendorId');
+      expect(AppRoutes.vendorStorefrontPath('v-1'), '/vendor/v-1');
+      expect(AppRoutes.vendorStorefrontPath('a b'), '/vendor/a%20b');
+    });
+
+    test('productListingPath carries only the parameters given', () {
+      expect(
+        AppRoutes.productListingPath(title: 'Sarees', categoryId: 'c-sarees'),
+        '/products?title=Sarees&category=c-sarees',
+      );
+      final uri = Uri.parse(
+        AppRoutes.productListingPath(
+          title: 'Festive & bridal',
+          editId: 'e-1',
+          sort: 'newest',
+        ),
+      );
+      expect(uri.path, AppRoutes.productListing);
+      expect(uri.queryParameters, {
+        AppRoutes.titleParam: 'Festive & bridal',
+        AppRoutes.editParam: 'e-1',
+        AppRoutes.sortParam: 'newest',
+      });
     });
 
     test('tabs are listed in bottom navigation order', () {

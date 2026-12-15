@@ -95,7 +95,8 @@ void main() {
         find.byType(ProductDetailsScreen),
       );
       expect(screen.productId, 'sbp-001');
-      expect(find.text('Reference: sbp-001'), findsOneWidget);
+      await tester.pump();
+      expect(find.text('Maroon Bandha Cotton Saree'), findsOneWidget);
     });
   });
 

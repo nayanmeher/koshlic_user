@@ -42,6 +42,13 @@ final class AuthFailure extends Failure {
   const AuthFailure(super.message);
 }
 
+/// The requested item does not exist, or is no longer available.
+final class NotFoundFailure extends Failure {
+  const NotFoundFailure([
+    super.message = 'We could not find what you were looking for.',
+  ]);
+}
+
 /// Anything not anticipated above.
 final class UnexpectedFailure extends Failure {
   const UnexpectedFailure([
