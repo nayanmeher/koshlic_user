@@ -3,17 +3,23 @@ import 'package:koshilc_user/app/app.dart';
 import 'package:koshilc_user/app/di/injection.dart';
 import 'package:koshilc_user/app/router/app_router.dart';
 import 'package:koshilc_user/core/router/app_routes.dart';
+import 'package:koshilc_user/features/auth/domain/repositories/auth_repository.dart';
+import 'package:koshilc_user/features/auth/presentation/cubit/sign_in_cubit.dart';
 import 'package:koshilc_user/features/onboarding/data/repositories/in_memory_onboarding_repository.dart';
 import 'package:koshilc_user/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:koshilc_user/features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:koshilc_user/features/profile/presentation/cubit/account_cubit.dart';
 import 'package:koshilc_user/features/splash/presentation/cubit/splash_cubit.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'fake_auth_repository.dart';
 
 const testSplashDuration = Duration(milliseconds: 100);
 
 /// Registers the dependencies the router needs, with a short splash.
 OnboardingRepository registerTestDependencies({
   OnboardingRepository? onboardingRepository,
+  AuthRepository? authRepository,
 }) {
   final repository = onboardingRepository ?? InMemoryOnboardingRepository();
   getIt
@@ -26,6 +32,11 @@ OnboardingRepository registerTestDependencies({
     )
     ..registerFactory<OnboardingCubit>(
       () => OnboardingCubit(getIt<OnboardingRepository>()),
+    )
+    ..registerSingleton<AuthRepository>(authRepository ?? FakeAuthRepository())
+    ..registerFactory<SignInCubit>(() => SignInCubit(getIt<AuthRepository>()))
+    ..registerFactory<AccountCubit>(
+      () => AccountCubit(getIt<AuthRepository>()),
     );
   return repository;
 }

@@ -7,6 +7,7 @@ abstract final class AppRoutes {
   static const String wishlist = '/wishlist';
   static const String cart = '/cart';
   static const String profile = '/profile';
+  static const String signIn = '/sign-in';
 
   /// Pattern registered with the router.
   static const String productDetails = '/product/:$productIdParam';

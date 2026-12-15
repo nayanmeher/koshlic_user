@@ -7,9 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import 'app/app.dart';
 import 'app/app_bloc_observer.dart';
 import 'app/di/injection.dart';
+import 'core/config/app_config.dart';
+import 'core/services/supabase_bootstrap.dart';
 import 'core/utils/app_logger.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   _installErrorHandlers();
 
@@ -17,7 +19,9 @@ void main() {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
   Bloc.observer = const AppBlocObserver(logTransitions: kDebugMode);
-  configureDependencies();
+  final config = AppConfig.fromEnvironment(enableNetworkLogs: kDebugMode);
+  final supabaseClient = await SupabaseBootstrap.initialize(config);
+  configureDependencies(config: config, supabaseClient: supabaseClient);
 
   runApp(KoshalicApp(router: getIt<GoRouter>()));
 }

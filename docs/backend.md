@@ -1,0 +1,99 @@
+# Koshalic backend (Supabase)
+
+## Environments and keys
+
+Each environment (dev, staging, prod) is its own Supabase project. The app
+reads its settings from `--dart-define` values, kept in one JSON file per
+environment under `config/`. Those files are git-ignored; copy the template:
+
+```sh
+cp config/example.json config/dev.json   # then fill in the values
+flutter run --dart-define-from-file=config/dev.json
+```
+
+| Key | Value |
+|---|---|
+| `APP_ENV` | `dev`, `staging` or `prod` (anything else means `dev`) |
+| `SUPABASE_URL` | Project URL, `https://<ref>.supabase.co` |
+| `SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_...`) or the legacy anon key |
+| `API_BASE_URL` | Optional REST endpoint; empty for now |
+
+Never put the secret or `service_role` key in these files or in the app.
+Row Level Security is what protects the data.
+
+Without Supabase keys the app still starts and uses local data:
+`SupabaseBootstrap.initialize` returns no client and nothing Supabase-related
+is registered in GetIt.
+
+## Code
+
+- `lib/core/config/app_config.dart`: `AppEnvironment` and the Supabase settings.
+- `lib/core/services/supabase_bootstrap.dart`: starts the SDK in `main`.
+- `lib/app/di/injection.dart`: registers `SupabaseClient` when one exists.
+  Feature data sources (`Supabase<Name>RemoteDataSource`) take the client
+  from GetIt, following `docs/architecture.md`.
+
+## Database
+
+Migrations live in `supabase/migrations/`, applied in file-name order:
+
+1. `20261215000100_initial_schema.sql`: tables for profiles, vendors,
+   categories, products, variants, images, wishlist, bag, addresses, orders
+   and order lines, plus a trigger that creates a profile on sign-up.
+2. `20261215000200_row_level_security.sql`: RLS on every table. Anyone may
+   read active catalogue data; customers see only their own lists and orders;
+   vendors manage their own shop and products; admins manage everything.
+   Triggers stop non-admins changing a role or a vendor's status.
+
+Apply them either by pasting each file into the Supabase SQL editor, in order,
+or with the Supabase CLI:
+
+```sh
+supabase link --project-ref <ref>
+supabase db push
+```
+
+Orders are not writable from the app. A server-side `place_order` function
+will create them in Phase 6, so prices and totals can't be tampered with.
+
+## Sign-in (email link or code)
+
+Customers sign in from the Profile tab with their email (`features/auth`).
+The first sign-in creates the account, and the session is kept on the device
+until they sign out. Phone OTP comes later; it needs an SMS provider.
+
+Supabase emails a sign-in link. Tapping it on the phone opens
+`com.koshalic.customer://login-callback`, which the app claims
+(`AndroidManifest.xml` on Android, `Info.plist` on iOS), and supabase_flutter completes the sign-in. The
+sign-in screen also accepts a 6-digit code, for when the email template
+shows one.
+
+One-time setup in the Supabase dashboard: **Authentication → URL
+Configuration → Redirect URLs**, add `com.koshalic.customer://login-callback`.
+
+Testing on the emulator with the email open on the Mac: copy the "Sign in"
+link from the email, then open it inside the emulator:
+
+```sh
+~/Library/Android/sdk/platform-tools/adb shell am start \
+  -a android.intent.action.VIEW -d "<paste the link>"
+```
+
+On the iOS simulator (the scheme is registered in `ios/Runner/Info.plist`):
+
+```sh
+xcrun simctl openurl booted "<paste the link>"
+```
+
+Use the same emulator or simulator that asked for the email: the link only
+works on the device that requested it. If Gmail wrapped the link as
+`https://www.google.com/url?q=...`, use only the part after `q=` up to
+`&source=`, and change `%3D` to `=` and `%26` to `&`.
+
+### Before launch: custom SMTP
+
+Supabase's built-in email sender only delivers to the project team's own
+addresses, a few emails an hour, and its templates can't be edited. Before
+launch, set up custom SMTP (for example Resend, with a domain such as
+koshalic.in) under Authentication → Emails → SMTP settings. Then the templates
+can include `{{ .Token }}` to send a 6-digit code as well as the link.

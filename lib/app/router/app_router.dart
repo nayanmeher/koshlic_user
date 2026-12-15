@@ -3,12 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/widgets.dart';
+import '../../features/auth/presentation/cubit/sign_in_cubit.dart';
+import '../../features/auth/presentation/pages/sign_in_screen.dart';
 import '../../features/cart/presentation/pages/cart_screen.dart';
 import '../../features/explore/presentation/pages/explore_screen.dart';
 import '../../features/home/presentation/pages/home_screen.dart';
 import '../../features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import '../../features/onboarding/presentation/pages/onboarding_screen.dart';
 import '../../features/product_details/presentation/pages/product_details_screen.dart';
+import '../../features/profile/presentation/cubit/account_cubit.dart';
 import '../../features/profile/presentation/pages/profile_screen.dart';
 import '../../features/splash/presentation/cubit/splash_cubit.dart';
 import '../../features/splash/presentation/pages/splash_screen.dart';
@@ -50,6 +53,13 @@ abstract final class AppRouter {
             productId: state.pathParameters[AppRoutes.productIdParam]!,
           ),
         ),
+        GoRoute(
+          path: AppRoutes.signIn,
+          builder: (context, state) => BlocProvider(
+            create: (_) => getIt<SignInCubit>(),
+            child: const SignInScreen(),
+          ),
+        ),
         StatefulShellRoute.indexedStack(
           pageBuilder: (context, state, shell) =>
               _fadePage(state, AppShell(navigationShell: shell)),
@@ -58,7 +68,13 @@ abstract final class AppRouter {
             _tab(AppRoutes.explore, const ExploreScreen()),
             _tab(AppRoutes.wishlist, const WishlistScreen()),
             _tab(AppRoutes.cart, const CartScreen()),
-            _tab(AppRoutes.profile, const ProfileScreen()),
+            _tab(
+              AppRoutes.profile,
+              BlocProvider(
+                create: (_) => getIt<AccountCubit>(),
+                child: const ProfileScreen(),
+              ),
+            ),
           ],
         ),
       ],

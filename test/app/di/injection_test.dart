@@ -3,12 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:koshilc_user/app/di/injection.dart';
 import 'package:koshilc_user/core/config/app_config.dart';
+import 'package:koshilc_user/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:koshilc_user/features/auth/domain/repositories/auth_repository.dart';
 import 'package:koshilc_user/features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import 'package:koshilc_user/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:koshilc_user/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:koshilc_user/features/splash/presentation/cubit/splash_cubit.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
   setUp(() {
@@ -50,5 +53,26 @@ void main() {
     expect(onboarding, isNot(same(getIt<OnboardingCubit>())));
 
     await Future.wait([first.close(), second.close(), onboarding.close()]);
+  });
+
+  test('registers no Supabase client until one is configured', () {
+    expect(getIt.isRegistered<SupabaseClient>(), isFalse);
+    expect(getIt<AuthRepository>(), isA<UnavailableAuthRepository>());
+  });
+
+  test('registers the Supabase client it is given', () async {
+    await resetDependencies();
+    final client = SupabaseClient(
+      'https://example-ref.supabase.co',
+      'anon-key',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+    );
+    addTearDown(client.dispose);
+    configureDependencies(
+      config: const AppConfig(apiBaseUrl: ''),
+      supabaseClient: client,
+    );
+    expect(getIt<SupabaseClient>(), same(client));
+    expect(getIt<AuthRepository>(), isA<AuthRepositoryImpl>());
   });
 }

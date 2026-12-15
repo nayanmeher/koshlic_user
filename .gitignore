@@ -49,3 +49,7 @@ app.*.map.json
 
 # Office lock files (created while the tracker workbook is open)
 ~$*.xlsx
+
+# Per-environment build config with Supabase keys (see config/example.json)
+/config/*.json
+!/config/example.json

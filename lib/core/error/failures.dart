@@ -37,6 +37,11 @@ final class StorageFailure extends Failure {
   const StorageFailure([super.message = 'Could not access saved data.']);
 }
 
+/// Sign-in was refused, e.g. a wrong or expired code, or too many attempts.
+final class AuthFailure extends Failure {
+  const AuthFailure(super.message);
+}
+
 /// Anything not anticipated above.
 final class UnexpectedFailure extends Failure {
   const UnexpectedFailure([

@@ -13,6 +13,7 @@ void main() {
         AppRoutes.wishlist,
         AppRoutes.cart,
         AppRoutes.profile,
+        AppRoutes.signIn,
       ];
       expect(paths.toSet(), hasLength(paths.length));
       expect(paths.every((p) => p.startsWith('/')), isTrue);
