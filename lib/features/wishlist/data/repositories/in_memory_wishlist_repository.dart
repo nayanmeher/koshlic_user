@@ -3,8 +3,7 @@ import 'dart:async';
 import '../../../../core/utils/current_then_changes.dart';
 import '../../domain/repositories/wishlist_repository.dart';
 
-/// Keeps the wishlist on the device for this session. Synced to the
-/// customer's account in T-042.
+/// Keeps the wishlist in memory, for tests and builds without Supabase keys.
 class InMemoryWishlistRepository implements WishlistRepository {
   InMemoryWishlistRepository({List<String> initialProductIds = const []})
     : _ids = [...initialProductIds];

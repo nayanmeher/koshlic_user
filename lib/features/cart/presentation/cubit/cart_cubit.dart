@@ -65,6 +65,7 @@ class CartCubit extends Cubit<CartState> {
   }
 
   void _notify(String message) {
+    if (isClosed) return;
     emit(state.copyWith());
     emit(state.copyWith(notice: message));
   }

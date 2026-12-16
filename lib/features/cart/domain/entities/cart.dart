@@ -48,7 +48,7 @@ class Cart extends Equatable {
   int get discountPaise => totalMrpPaise - subtotalPaise;
 
   int get deliveryFeePaise =>
-      isEmpty || subtotalPaise >= freeShippingThresholdPaise
+      itemCount == 0 || subtotalPaise >= freeShippingThresholdPaise
       ? 0
       : shippingFeePaise;
 
@@ -56,7 +56,7 @@ class Cart extends Equatable {
 
   /// How much more to add for free delivery; 0 once it applies.
   int get amountToFreeShippingPaise =>
-      isEmpty || subtotalPaise >= freeShippingThresholdPaise
+      itemCount == 0 || subtotalPaise >= freeShippingThresholdPaise
       ? 0
       : freeShippingThresholdPaise - subtotalPaise;
 

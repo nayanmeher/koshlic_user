@@ -76,6 +76,25 @@ Product photos go in the public `product-images` bucket under
 `storage_path` is that path. A product with no photos shows the branded
 placeholder.
 
+### Wishlist and bag
+
+With Supabase keys a signed-in customer's wishlist and bag are saved in
+`wishlist_items` and `cart_items` (`WishlistRepositoryImpl`,
+`CartRepositoryImpl`). Both are built on `core/utils/account_synced.dart`:
+
+- A guest's wishlist and bag stay in memory, and are lost if the app closes.
+- Signing in adds them to the account. For a piece in both bags, the larger
+  quantity wins.
+- Changes show at once and are saved in the background; a failed save is
+  undone and the customer is told.
+- Signing out clears the device, not the account.
+- The account is read when the app starts and at sign-in, so a change made on
+  another phone shows the next time the app is opened.
+
+The bag stores variants and quantities only. Prices and stock come from the
+catalogue, so quantities shrink to the stock, sold-out lines show "Sold out"
+and cost nothing, and lines whose product is off sale are hidden.
+
 Orders are not writable from the app. A server-side `place_order` function
 will create them in Phase 6, so prices and totals can't be tampered with.
 

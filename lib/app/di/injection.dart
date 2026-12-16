@@ -11,6 +11,8 @@ import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/cubit/sign_in_cubit.dart';
+import '../../features/cart/data/datasources/cart_remote_data_source.dart';
+import '../../features/cart/data/repositories/cart_repository_impl.dart';
 import '../../features/cart/data/repositories/in_memory_cart_repository.dart';
 import '../../features/cart/domain/repositories/cart_repository.dart';
 import '../../features/cart/presentation/cubit/cart_cubit.dart';
@@ -46,7 +48,9 @@ import '../../features/search/domain/repositories/search_history_repository.dart
 import '../../features/search/presentation/cubit/search_cubit.dart';
 import '../../features/splash/presentation/cubit/splash_cubit.dart';
 import '../../features/vendor_storefront/presentation/cubit/vendor_storefront_cubit.dart';
+import '../../features/wishlist/data/datasources/wishlist_remote_data_source.dart';
 import '../../features/wishlist/data/repositories/in_memory_wishlist_repository.dart';
+import '../../features/wishlist/data/repositories/wishlist_repository_impl.dart';
 import '../../features/wishlist/domain/repositories/wishlist_repository.dart';
 import '../../features/wishlist/domain/usecases/move_wishlist_item_to_bag.dart';
 import '../../features/wishlist/presentation/cubit/wishlist_cubit.dart';
@@ -112,15 +116,29 @@ void configureDependencies({
     );
 
   CatalogRemoteDataSource? catalog;
+  ProductRepository? products;
+  WishlistRepository? wishlist;
+  CartRepository? cart;
   if (supabaseClient != null) {
     catalog = SupabaseCatalogRemoteDataSource(supabaseClient);
-    getIt.registerSingleton<CatalogRemoteDataSource>(catalog);
+    final wishlistItems = SupabaseWishlistRemoteDataSource(supabaseClient);
+    final cartItems = SupabaseCartRemoteDataSource(supabaseClient);
+    getIt
+      ..registerSingleton<CatalogRemoteDataSource>(catalog)
+      ..registerSingleton<WishlistRemoteDataSource>(wishlistItems)
+      ..registerSingleton<CartRemoteDataSource>(cartItems);
+    final auth = getIt<AuthRepository>();
+    products = ProductRepositoryImpl(catalog);
+    wishlist = WishlistRepositoryImpl(wishlistItems, products, auth);
+    cart = CartRepositoryImpl(cartItems, products, auth);
   }
   registerShoppingDependencies(
-    products: catalog == null ? null : ProductRepositoryImpl(catalog),
+    products: products,
     categories: catalog == null ? null : CategoryRepositoryImpl(catalog),
     vendors: catalog == null ? null : VendorRepositoryImpl(catalog),
     promotions: catalog == null ? null : PromotionRepositoryImpl(catalog),
+    wishlist: wishlist,
+    cart: cart,
     searchHistory: SearchHistoryRepositoryImpl(
       SharedPreferencesSearchHistoryLocalDataSource(
         getIt<SharedPreferencesAsync>(),
@@ -138,10 +156,9 @@ void configureDependencies({
 /// Registers the catalogue, wishlist, bag, search and notifications
 /// repositories, use cases and cubits.
 ///
-/// The catalogue comes from Supabase when the build has its keys, and from
-/// local sample data otherwise. The wishlist, bag and notifications stay in
-/// memory until T-042 and T-043. Tests call this with their own
-/// repositories.
+/// The catalogue, wishlist and bag come from Supabase when the build has its
+/// keys, and from local data otherwise. Notifications stay in memory for
+/// now. Tests call this with their own repositories.
 void registerShoppingDependencies({
   ProductRepository? products,
   CategoryRepository? categories,

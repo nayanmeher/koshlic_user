@@ -16,6 +16,8 @@ class CartItem extends Equatable {
 
   final Product product;
   final ProductVariant variant;
+
+  /// How many to buy; 0 for a line that has sold out since it was added.
   final int quantity;
 
   int get unitPricePaise => variant.pricePaise;
@@ -32,6 +34,12 @@ class CartItem extends Equatable {
   /// Highest quantity allowed for this line, given stock.
   int get maxAllowedQuantity =>
       variant.stock < maxQuantity ? variant.stock : maxQuantity;
+
+  /// This line with its quantity between 1 and [maxAllowedQuantity], or 0
+  /// when the variant is sold out.
+  CartItem withinLimits() => copyWith(
+    quantity: variant.isInStock ? quantity.clamp(1, maxAllowedQuantity) : 0,
+  );
 
   CartItem copyWith({int? quantity}) => CartItem(
     product: product,

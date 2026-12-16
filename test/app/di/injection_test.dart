@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:koshilc_user/features/cart/data/repositories/cart_repository_impl.dart';
 import 'package:koshilc_user/features/cart/domain/repositories/cart_repository.dart';
 import 'package:koshilc_user/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:koshilc_user/features/catalog/data/repositories/in_memory_product_repository.dart';
@@ -22,6 +23,7 @@ import 'package:koshilc_user/features/search/data/repositories/search_history_re
 import 'package:koshilc_user/features/search/domain/repositories/search_history_repository.dart';
 import 'package:koshilc_user/features/search/presentation/cubit/search_cubit.dart';
 import 'package:koshilc_user/features/vendor_storefront/presentation/cubit/vendor_storefront_cubit.dart';
+import 'package:koshilc_user/features/wishlist/data/repositories/wishlist_repository_impl.dart';
 import 'package:koshilc_user/features/wishlist/domain/repositories/wishlist_repository.dart';
 import 'package:koshilc_user/features/wishlist/domain/usecases/move_wishlist_item_to_bag.dart';
 import 'package:koshilc_user/features/wishlist/presentation/cubit/wishlist_cubit.dart';
@@ -132,5 +134,7 @@ void main() {
     expect(getIt<CategoryRepository>(), isA<CategoryRepositoryImpl>());
     expect(getIt<VendorRepository>(), isA<VendorRepositoryImpl>());
     expect(getIt<PromotionRepository>(), isA<PromotionRepositoryImpl>());
+    expect(getIt<WishlistRepository>(), isA<WishlistRepositoryImpl>());
+    expect(getIt<CartRepository>(), isA<CartRepositoryImpl>());
   });
 }

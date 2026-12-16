@@ -77,11 +77,19 @@ class CartItemTile extends StatelessWidget {
                 mrpPaise: product.mrpPaise,
               ),
               const SizedBox(height: AppSpacing.sm),
-              QuantityStepper(
-                quantity: item.quantity,
-                onDecrement: item.quantity > 1 ? onDecrement : null,
-                onIncrement: onIncrement,
-              ),
+              if (item.variant.isInStock)
+                QuantityStepper(
+                  quantity: item.quantity,
+                  onDecrement: item.quantity > 1 ? onDecrement : null,
+                  onIncrement: onIncrement,
+                )
+              else
+                Text(
+                  'Sold out',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.error,
+                  ),
+                ),
             ],
           ),
         ),

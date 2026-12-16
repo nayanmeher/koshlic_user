@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import '../../../../core/error/failures.dart';
 import '../../../../core/utils/current_then_changes.dart';
@@ -9,8 +8,7 @@ import '../../domain/entities/cart.dart';
 import '../../domain/entities/cart_item.dart';
 import '../../domain/repositories/cart_repository.dart';
 
-/// Keeps the bag on the device for this session. Synced to the customer's
-/// account in T-043.
+/// Keeps the bag in memory, for tests and builds without Supabase keys.
 class InMemoryCartRepository implements CartRepository {
   InMemoryCartRepository({List<CartItem> initialItems = const []})
     : _cart = Cart(items: List.unmodifiable(initialItems));
@@ -37,12 +35,12 @@ class InMemoryCartRepository implements CartRepository {
     final index = items.indexWhere((i) => i.variant.id == variant.id);
     if (index == -1) {
       final item = CartItem(product: product, variant: variant, quantity: 0);
-      items.add(item.copyWith(quantity: _capped(item, quantity)));
+      items.add(item.copyWith(quantity: quantity).withinLimits());
     } else {
       final item = items[index];
-      items[index] = item.copyWith(
-        quantity: _capped(item, item.quantity + quantity),
-      );
+      items[index] = item
+          .copyWith(quantity: item.quantity + quantity)
+          .withinLimits();
     }
     return _set(items);
   }
@@ -53,7 +51,7 @@ class InMemoryCartRepository implements CartRepository {
     return _set([
       for (final item in _cart.items)
         item.variant.id == variantId
-            ? item.copyWith(quantity: _capped(item, quantity))
+            ? item.copyWith(quantity: quantity).withinLimits()
             : item,
     ]);
   }
@@ -61,9 +59,6 @@ class InMemoryCartRepository implements CartRepository {
   @override
   Future<Cart> remove(String variantId) async =>
       _set([..._cart.items.where((i) => i.variant.id != variantId)]);
-
-  int _capped(CartItem item, int quantity) =>
-      math.max(1, math.min(quantity, item.maxAllowedQuantity));
 
   Cart _set(List<CartItem> items) {
     _cart = Cart(items: List.unmodifiable(items));

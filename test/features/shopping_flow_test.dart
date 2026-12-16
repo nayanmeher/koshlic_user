@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:koshilc_user/app/di/injection.dart';
 import 'package:koshilc_user/core/router/app_routes.dart';
 import 'package:koshilc_user/features/cart/data/repositories/in_memory_cart_repository.dart';
+import 'package:koshilc_user/features/cart/domain/entities/cart_item.dart';
 import 'package:koshilc_user/features/cart/presentation/pages/cart_screen.dart';
+import 'package:koshilc_user/features/cart/presentation/widgets/quantity_stepper.dart';
 import 'package:koshilc_user/features/catalog/data/datasources/catalog_sample_data.dart';
 import 'package:koshilc_user/features/notifications/presentation/pages/notifications_screen.dart';
 import 'package:koshilc_user/features/product_details/presentation/pages/product_details_screen.dart';
@@ -39,6 +41,32 @@ void main() {
     expect(find.byType(CartScreen), findsOneWidget);
     expect(find.text('Maroon Bandha Cotton Saree'), findsOneWidget);
     expect(find.text('Checkout'), findsOneWidget);
+  });
+
+  testWidgets('a bag line that sold out says so and can be removed', (
+    tester,
+  ) async {
+    final tussar = CatalogSampleData.products.firstWhere(
+      (p) => p.id == 'sbp-008',
+    );
+    final cart = InMemoryCartRepository(
+      initialItems: [
+        CartItem(
+          product: tussar,
+          variant: tussar.variants.first,
+          quantity: 1,
+        ).withinLimits(),
+      ],
+    );
+    registerTestDependencies(cartRepository: cart);
+    await pumpKoshalicApp(tester, initialLocation: AppRoutes.cart);
+    await pumpFor(tester, _settle);
+    expect(find.text('Sold out'), findsOneWidget);
+    expect(find.byType(QuantityStepper), findsNothing);
+
+    await tester.tap(find.byTooltip('Remove ${tussar.name}'));
+    await pumpFor(tester, _settle);
+    expect(find.text('Your bag is empty'), findsOneWidget);
   });
 
   testWidgets('move a saved piece from the wishlist to the bag', (

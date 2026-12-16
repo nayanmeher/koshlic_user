@@ -116,6 +116,7 @@ class ProductListingCubit extends Cubit<ProductListingState> {
     try {
       await _wishlist.toggle(productId);
     } catch (error) {
+      if (isClosed) return;
       emit(state.copyWith(notice: _message(error)));
     }
   }

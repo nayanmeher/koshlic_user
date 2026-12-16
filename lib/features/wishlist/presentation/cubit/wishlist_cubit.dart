@@ -25,6 +25,7 @@ class WishlistCubit extends Cubit<WishlistState> {
   final WishlistRepository _wishlist;
   final MoveWishlistItemToBag _moveToBag;
   StreamSubscription<List<String>>? _subscription;
+  List<String> _latestIds = const [];
 
   /// Starts following the wishlist. Calling it again re-subscribes, which
   /// is how the retry button recovers from an error.
@@ -38,12 +39,25 @@ class WishlistCubit extends Cubit<WishlistState> {
   }
 
   Future<void> _resolve(List<String> ids) async {
+    _latestIds = ids;
+    // Nothing to fetch when a piece was only removed, so it goes at once.
+    final shown = {for (final product in state.products) product.id: product};
+    if (ids.every(shown.containsKey)) {
+      emit(
+        state.copyWith(
+          status: WishlistStatus.ready,
+          products: [for (final id in ids) shown[id]!],
+        ),
+      );
+      return;
+    }
     try {
       final products = await _products.getProductsByIds(ids);
-      if (isClosed) return;
+      // A newer list arrived while this one was loading.
+      if (isClosed || !identical(ids, _latestIds)) return;
       emit(state.copyWith(status: WishlistStatus.ready, products: products));
     } catch (error) {
-      _fail(error);
+      if (identical(ids, _latestIds)) _fail(error);
     }
   }
 
@@ -51,6 +65,7 @@ class WishlistCubit extends Cubit<WishlistState> {
     try {
       await _wishlist.remove(productId);
     } catch (error) {
+      if (isClosed) return;
       emit(state.copyWith(notice: _message(error)));
     }
   }

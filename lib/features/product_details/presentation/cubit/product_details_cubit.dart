@@ -110,6 +110,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
     emit(state.copyWith(isAddingToBag: true));
     try {
       await _cart.add(product, variant);
+      if (isClosed) return;
       emit(
         state.copyWith(
           isAddingToBag: false,
@@ -117,12 +118,14 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
         ),
       );
     } catch (error) {
+      if (isClosed) return;
       emit(state.copyWith(isAddingToBag: false, notice: _message(error)));
     }
   }
 
   /// Shows [message] once, even if the same message was the last one.
   void _notify(String message) {
+    if (isClosed) return;
     emit(state.copyWith());
     emit(state.copyWith(notice: message));
   }
