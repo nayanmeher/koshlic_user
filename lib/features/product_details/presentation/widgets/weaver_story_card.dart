@@ -33,7 +33,7 @@ class WeaverStoryCard extends StatelessWidget {
                 Text(vendor.name, style: AppTypography.headlineSmall),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  '${vendor.location} · weaving since ${vendor.weavingSince}',
+                  vendor.locationAndHeritage,
                   style: AppTypography.bodySmall,
                 ),
                 const SizedBox(height: AppSpacing.sm),

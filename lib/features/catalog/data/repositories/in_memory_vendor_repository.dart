@@ -3,7 +3,8 @@ import '../../domain/entities/vendor.dart';
 import '../../domain/repositories/vendor_repository.dart';
 import '../datasources/catalog_sample_data.dart';
 
-/// Serves the local sample vendors until T-039.
+/// Serves the local sample vendors in tests and in builds without Supabase
+/// keys.
 class InMemoryVendorRepository implements VendorRepository {
   InMemoryVendorRepository({List<Vendor>? vendors})
     : _vendors = vendors ?? CatalogSampleData.vendors;

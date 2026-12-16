@@ -37,6 +37,7 @@ class FeaturedVendorCard extends StatelessWidget {
             children: [
               ProductImage(
                 placeholderLabel: vendor.bannerPlaceholderLabel,
+                imageUrl: vendor.bannerUrl,
                 aspectRatio: 2.2,
                 borderRadius: BorderRadius.zero,
               ),

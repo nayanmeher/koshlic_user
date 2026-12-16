@@ -14,10 +14,15 @@ import '../../features/auth/presentation/cubit/sign_in_cubit.dart';
 import '../../features/cart/data/repositories/in_memory_cart_repository.dart';
 import '../../features/cart/domain/repositories/cart_repository.dart';
 import '../../features/cart/presentation/cubit/cart_cubit.dart';
+import '../../features/catalog/data/datasources/catalog_remote_data_source.dart';
+import '../../features/catalog/data/repositories/category_repository_impl.dart';
 import '../../features/catalog/data/repositories/in_memory_category_repository.dart';
 import '../../features/catalog/data/repositories/in_memory_product_repository.dart';
 import '../../features/catalog/data/repositories/in_memory_promotion_repository.dart';
 import '../../features/catalog/data/repositories/in_memory_vendor_repository.dart';
+import '../../features/catalog/data/repositories/product_repository_impl.dart';
+import '../../features/catalog/data/repositories/promotion_repository_impl.dart';
+import '../../features/catalog/data/repositories/vendor_repository_impl.dart';
 import '../../features/catalog/domain/entities/product_query.dart';
 import '../../features/catalog/domain/repositories/category_repository.dart';
 import '../../features/catalog/domain/repositories/product_repository.dart';
@@ -106,7 +111,16 @@ void configureDependencies({
       () => AccountCubit(getIt<AuthRepository>()),
     );
 
+  CatalogRemoteDataSource? catalog;
+  if (supabaseClient != null) {
+    catalog = SupabaseCatalogRemoteDataSource(supabaseClient);
+    getIt.registerSingleton<CatalogRemoteDataSource>(catalog);
+  }
   registerShoppingDependencies(
+    products: catalog == null ? null : ProductRepositoryImpl(catalog),
+    categories: catalog == null ? null : CategoryRepositoryImpl(catalog),
+    vendors: catalog == null ? null : VendorRepositoryImpl(catalog),
+    promotions: catalog == null ? null : PromotionRepositoryImpl(catalog),
     searchHistory: SearchHistoryRepositoryImpl(
       SharedPreferencesSearchHistoryLocalDataSource(
         getIt<SharedPreferencesAsync>(),
@@ -124,9 +138,10 @@ void configureDependencies({
 /// Registers the catalogue, wishlist, bag, search and notifications
 /// repositories, use cases and cubits.
 ///
-/// The catalogue, wishlist, bag and notifications use local sample or
-/// in-memory data until Phase 3 connects them to Supabase (T-039, T-042,
-/// T-043). Tests call this with their own repositories.
+/// The catalogue comes from Supabase when the build has its keys, and from
+/// local sample data otherwise. The wishlist, bag and notifications stay in
+/// memory until T-042 and T-043. Tests call this with their own
+/// repositories.
 void registerShoppingDependencies({
   ProductRepository? products,
   CategoryRepository? categories,

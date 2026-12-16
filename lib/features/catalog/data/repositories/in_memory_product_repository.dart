@@ -8,9 +8,10 @@ import '../../domain/entities/product_page.dart';
 import '../../domain/entities/product_query.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../datasources/catalog_sample_data.dart';
+import '../search_suggestions.dart';
 
 /// Serves the local sample catalogue, with filtering, sorting and paging
-/// done in memory. Replaced by a Supabase repository in T-039.
+/// done in memory. Used in tests and in builds without Supabase keys.
 class InMemoryProductRepository implements ProductRepository {
   InMemoryProductRepository({
     List<Product>? products,
@@ -87,16 +88,7 @@ class InMemoryProductRepository implements ProductRepository {
       for (final c in _categories) c.name,
       for (final p in _products) ...[p.weave, p.fabric, p.name, p.vendorName],
     };
-    final matches =
-        terms.where((t) => t.toLowerCase().contains(needle)).toList()
-          ..sort((a, b) {
-            final aStarts = a.toLowerCase().startsWith(needle) ? 0 : 1;
-            final bStarts = b.toLowerCase().startsWith(needle) ? 0 : 1;
-            return aStarts != bStarts
-                ? aStarts - bStarts
-                : a.length.compareTo(b.length);
-          });
-    return matches.take(limit).toList();
+    return rankSuggestions(terms, needle, limit);
   }
 
   /// Products in the query's category (with its sub-categories), vendor,

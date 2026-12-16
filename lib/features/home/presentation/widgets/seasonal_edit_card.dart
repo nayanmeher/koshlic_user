@@ -21,6 +21,7 @@ class SeasonalEditCard extends StatelessWidget {
         onTap: onTap,
         child: ProductImage(
           placeholderLabel: edit.imagePlaceholderLabel,
+          imageUrl: edit.imageUrl,
           aspectRatio: 16 / 9,
           placeholderAlignment: Alignment.centerRight,
           overlay: DecoratedBox(

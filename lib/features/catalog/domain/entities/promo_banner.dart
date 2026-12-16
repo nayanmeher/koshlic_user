@@ -14,6 +14,7 @@ class PromoBanner extends Equatable {
     required this.imagePlaceholderLabel,
     required this.targetType,
     required this.targetId,
+    this.imageUrl,
   });
 
   final String id;
@@ -22,6 +23,7 @@ class PromoBanner extends Equatable {
   final String subtitle;
   final String ctaLabel;
   final String imagePlaceholderLabel;
+  final String? imageUrl;
   final BannerTargetType targetType;
   final String targetId;
 
@@ -33,6 +35,7 @@ class PromoBanner extends Equatable {
     subtitle,
     ctaLabel,
     imagePlaceholderLabel,
+    imageUrl,
     targetType,
     targetId,
   ];

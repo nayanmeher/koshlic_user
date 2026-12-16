@@ -115,6 +115,7 @@ class _VendorHeader extends StatelessWidget {
           children: [
             ProductImage(
               placeholderLabel: vendor.bannerPlaceholderLabel,
+              imageUrl: vendor.bannerUrl,
               aspectRatio: 2.4,
               borderRadius: BorderRadius.zero,
             ),
@@ -132,6 +133,7 @@ class _VendorHeader extends StatelessWidget {
                 ),
                 child: ProductImage(
                   placeholderLabel: '',
+                  imageUrl: vendor.logoUrl,
                   aspectRatio: 1,
                   borderRadius: AppRadius.pillAll,
                 ),
@@ -177,8 +179,7 @@ class _VendorHeader extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xxs),
                   Expanded(
                     child: Text(
-                      '${vendor.location} · weaving since '
-                      '${vendor.weavingSince}',
+                      vendor.locationAndHeritage,
                       style: AppTypography.bodySmall,
                     ),
                   ),

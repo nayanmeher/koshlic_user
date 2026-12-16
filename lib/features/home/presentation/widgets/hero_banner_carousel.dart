@@ -83,6 +83,7 @@ class _BannerSlide extends StatelessWidget {
       onTap: onTap,
       child: ProductImage(
         placeholderLabel: banner.imagePlaceholderLabel,
+        imageUrl: banner.imageUrl,
         aspectRatio: null,
         semanticLabel: banner.title,
         placeholderAlignment: Alignment.topRight,

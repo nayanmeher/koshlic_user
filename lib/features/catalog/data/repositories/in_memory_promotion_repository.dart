@@ -4,8 +4,8 @@ import '../../domain/entities/seasonal_edit.dart';
 import '../../domain/repositories/promotion_repository.dart';
 import '../datasources/catalog_sample_data.dart';
 
-/// Serves the local sample banners and seasonal edits. Admin-managed
-/// content replaces these in T-057.
+/// Serves the local sample banners and seasonal edits in tests and in builds
+/// without Supabase keys.
 class InMemoryPromotionRepository implements PromotionRepository {
   InMemoryPromotionRepository({
     List<PromoBanner>? banners,

@@ -44,6 +44,14 @@ Migrations live in `supabase/migrations/`, applied in file-name order:
    read active catalogue data; customers see only their own lists and orders;
    vendors manage their own shop and products; admins manage everything.
    Triggers stop non-admins changing a role or a vendor's status.
+3. `20261216000100_catalogue_content.sql`: storefront and ranking columns,
+   seasonal edits, home banners, the `product-images` bucket, and the
+   `catalog_products` view the app lists products from.
+
+`supabase/seed.sql` adds the sample catalogue (the same 24 products as
+`CatalogSampleData`). Run it on the dev project only, after signing in to the
+app once: the sample shops are given to the first account. It can be run
+again; existing rows are left alone.
 
 Apply them either by pasting each file into the Supabase SQL editor, in order,
 or with the Supabase CLI:
@@ -52,6 +60,21 @@ or with the Supabase CLI:
 supabase link --project-ref <ref>
 supabase db push
 ```
+
+### Catalogue
+
+With Supabase keys the app reads the catalogue through
+`SupabaseCatalogRemoteDataSource` (`features/catalog/data`); without them, and
+in tests, it uses the in-memory sample. `catalog_products` has one row per
+product on sale, with its vendor name, variants, photos, edits and search text,
+so lists, filters, sorting and search are each one request. Filter choices are
+worked out from at most 1,000 products (the API's row limit) until T-041 moves
+them to the server.
+
+Product photos go in the public `product-images` bucket under
+`<vendor id>/<product id>/`, with one `product_images` row each whose
+`storage_path` is that path. A product with no photos shows the branded
+placeholder.
 
 Orders are not writable from the app. A server-side `place_order` function
 will create them in Phase 6, so prices and totals can't be tampered with.

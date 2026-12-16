@@ -6,8 +6,9 @@ import '../../domain/entities/promo_banner.dart';
 import '../../domain/entities/seasonal_edit.dart';
 import '../../domain/entities/vendor.dart';
 
-/// Local sample catalogue used until the Supabase catalogue (T-039) is
-/// connected. Vendors and products are illustrative, not real listings.
+/// Local sample catalogue for tests and for builds without Supabase keys.
+/// `supabase/seed.sql` puts the same catalogue in the dev project. Vendors
+/// and products are illustrative, not real listings.
 abstract final class CatalogSampleData {
   // Vendors.
   static const bargarhCollective = 'v-bargarh-collective';

@@ -3,7 +3,7 @@ import '../../domain/entities/category.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../datasources/catalog_sample_data.dart';
 
-/// Serves the local sample category tree until T-039.
+/// Serves the local sample category tree in tests and in builds without Supabase keys.
 class InMemoryCategoryRepository implements CategoryRepository {
   InMemoryCategoryRepository({List<Category>? categories})
     : _categories = categories ?? CatalogSampleData.categories;

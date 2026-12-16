@@ -152,9 +152,12 @@ class _Details extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Text(product.description, style: AppTypography.bodyLarge),
               gap,
-              _FactRow(label: 'Fabric', value: product.fabric),
-              _FactRow(label: 'Weave', value: product.weave),
-              _FactRow(label: 'Woven in', value: product.origin),
+              for (final (label, value) in [
+                ('Fabric', product.fabric),
+                ('Weave', product.weave),
+                ('Woven in', product.origin),
+              ])
+                if (value.isNotEmpty) _FactRow(label: label, value: value),
               if (product.careInstructions.isNotEmpty) ...[
                 const Divider(height: AppSpacing.xl),
                 Text('Care', style: AppTypography.titleLarge),

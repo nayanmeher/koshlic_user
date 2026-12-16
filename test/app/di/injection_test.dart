@@ -4,8 +4,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:koshilc_user/features/cart/domain/repositories/cart_repository.dart';
 import 'package:koshilc_user/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:koshilc_user/features/catalog/data/repositories/in_memory_product_repository.dart';
+import 'package:koshilc_user/features/catalog/data/repositories/category_repository_impl.dart';
+import 'package:koshilc_user/features/catalog/data/repositories/product_repository_impl.dart';
+import 'package:koshilc_user/features/catalog/data/repositories/promotion_repository_impl.dart';
+import 'package:koshilc_user/features/catalog/data/repositories/vendor_repository_impl.dart';
 import 'package:koshilc_user/features/catalog/domain/entities/product_query.dart';
+import 'package:koshilc_user/features/catalog/domain/repositories/category_repository.dart';
 import 'package:koshilc_user/features/catalog/domain/repositories/product_repository.dart';
+import 'package:koshilc_user/features/catalog/domain/repositories/promotion_repository.dart';
+import 'package:koshilc_user/features/catalog/domain/repositories/vendor_repository.dart';
 import 'package:koshilc_user/features/explore/presentation/cubit/explore_cubit.dart';
 import 'package:koshilc_user/features/home/presentation/cubit/home_cubit.dart';
 import 'package:koshilc_user/features/notifications/presentation/cubit/notifications_cubit.dart';
@@ -121,5 +128,9 @@ void main() {
     );
     expect(getIt<SupabaseClient>(), same(client));
     expect(getIt<AuthRepository>(), isA<AuthRepositoryImpl>());
+    expect(getIt<ProductRepository>(), isA<ProductRepositoryImpl>());
+    expect(getIt<CategoryRepository>(), isA<CategoryRepositoryImpl>());
+    expect(getIt<VendorRepository>(), isA<VendorRepositoryImpl>());
+    expect(getIt<PromotionRepository>(), isA<PromotionRepositoryImpl>());
   });
 }
