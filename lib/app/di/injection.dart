@@ -7,6 +7,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/network/dio_factory.dart';
+import '../../features/addresses/data/datasources/address_remote_data_source.dart';
+import '../../features/addresses/data/repositories/address_repository_impl.dart';
+import '../../features/addresses/data/repositories/in_memory_address_repository.dart';
+import '../../features/addresses/domain/repositories/address_repository.dart';
+import '../../features/addresses/presentation/cubit/address_form_cubit.dart';
+import '../../features/addresses/presentation/cubit/addresses_cubit.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -30,6 +36,7 @@ import '../../features/catalog/domain/repositories/category_repository.dart';
 import '../../features/catalog/domain/repositories/product_repository.dart';
 import '../../features/catalog/domain/repositories/promotion_repository.dart';
 import '../../features/catalog/domain/repositories/vendor_repository.dart';
+import '../../features/checkout/presentation/cubit/checkout_cubit.dart';
 import '../../features/explore/presentation/cubit/explore_cubit.dart';
 import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/notifications/data/repositories/in_memory_notification_repository.dart';
@@ -39,6 +46,13 @@ import '../../features/onboarding/data/datasources/onboarding_local_data_source.
 import '../../features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import '../../features/onboarding/domain/repositories/onboarding_repository.dart';
 import '../../features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import '../../features/orders/data/datasources/order_remote_data_source.dart';
+import '../../features/orders/data/repositories/in_memory_order_repository.dart';
+import '../../features/orders/data/repositories/order_repository_impl.dart';
+import '../../features/orders/domain/repositories/order_repository.dart';
+import '../../features/orders/domain/usecases/place_order.dart';
+import '../../features/orders/presentation/cubit/order_details_cubit.dart';
+import '../../features/orders/presentation/cubit/orders_cubit.dart';
 import '../../features/product_details/presentation/cubit/product_details_cubit.dart';
 import '../../features/product_listing/presentation/cubit/product_listing_cubit.dart';
 import '../../features/profile/presentation/cubit/account_cubit.dart';
@@ -119,18 +133,26 @@ void configureDependencies({
   ProductRepository? products;
   WishlistRepository? wishlist;
   CartRepository? cart;
+  AddressRepository? addresses;
+  OrderRepository? orders;
   if (supabaseClient != null) {
     catalog = SupabaseCatalogRemoteDataSource(supabaseClient);
     final wishlistItems = SupabaseWishlistRemoteDataSource(supabaseClient);
     final cartItems = SupabaseCartRemoteDataSource(supabaseClient);
+    final addressRows = SupabaseAddressRemoteDataSource(supabaseClient);
+    final orderRows = SupabaseOrderRemoteDataSource(supabaseClient);
     getIt
       ..registerSingleton<CatalogRemoteDataSource>(catalog)
       ..registerSingleton<WishlistRemoteDataSource>(wishlistItems)
-      ..registerSingleton<CartRemoteDataSource>(cartItems);
+      ..registerSingleton<CartRemoteDataSource>(cartItems)
+      ..registerSingleton<AddressRemoteDataSource>(addressRows)
+      ..registerSingleton<OrderRemoteDataSource>(orderRows);
     final auth = getIt<AuthRepository>();
     products = ProductRepositoryImpl(catalog);
     wishlist = WishlistRepositoryImpl(wishlistItems, products, auth);
     cart = CartRepositoryImpl(cartItems, products, auth);
+    addresses = AddressRepositoryImpl(addressRows, auth);
+    orders = OrderRepositoryImpl(orderRows, auth);
   }
   registerShoppingDependencies(
     products: products,
@@ -139,6 +161,8 @@ void configureDependencies({
     promotions: catalog == null ? null : PromotionRepositoryImpl(catalog),
     wishlist: wishlist,
     cart: cart,
+    addresses: addresses,
+    orders: orders,
     searchHistory: SearchHistoryRepositoryImpl(
       SharedPreferencesSearchHistoryLocalDataSource(
         getIt<SharedPreferencesAsync>(),
@@ -153,11 +177,12 @@ void configureDependencies({
   );
 }
 
-/// Registers the catalogue, wishlist, bag, search and notifications
-/// repositories, use cases and cubits.
+/// Registers the catalogue, wishlist, bag, address, order, search and
+/// notifications repositories, use cases and cubits. Needs the
+/// [AuthRepository] registered.
 ///
-/// The catalogue, wishlist and bag come from Supabase when the build has its
-/// keys, and from local data otherwise. Notifications stay in memory for
+/// All but search and notifications come from Supabase when the build has
+/// its keys, and from local data otherwise. Notifications stay in memory for
 /// now. Tests call this with their own repositories.
 void registerShoppingDependencies({
   ProductRepository? products,
@@ -166,6 +191,8 @@ void registerShoppingDependencies({
   PromotionRepository? promotions,
   WishlistRepository? wishlist,
   CartRepository? cart,
+  AddressRepository? addresses,
+  OrderRepository? orders,
   NotificationRepository? notifications,
   required SearchHistoryRepository searchHistory,
 }) {
@@ -189,6 +216,18 @@ void registerShoppingDependencies({
     ..registerLazySingleton<CartRepository>(
       () => cart ?? InMemoryCartRepository(),
     )
+    ..registerLazySingleton<AddressRepository>(
+      () => addresses ?? InMemoryAddressRepository(getIt<AuthRepository>()),
+    )
+    ..registerLazySingleton<OrderRepository>(
+      () =>
+          orders ??
+          InMemoryOrderRepository(
+            getIt<AuthRepository>(),
+            getIt<AddressRepository>(),
+            getIt<CartRepository>(),
+          ),
+    )
     ..registerLazySingleton<NotificationRepository>(
       () => notifications ?? InMemoryNotificationRepository(),
     )
@@ -199,6 +238,9 @@ void registerShoppingDependencies({
         getIt<WishlistRepository>(),
         getIt<CartRepository>(),
       ),
+    )
+    ..registerLazySingleton<PlaceOrder>(
+      () => PlaceOrder(getIt<OrderRepository>(), getIt<CartRepository>()),
     )
     // Presentation.
     ..registerFactory<HomeCubit>(
@@ -253,6 +295,25 @@ void registerShoppingDependencies({
       ),
     )
     ..registerFactory<CartCubit>(() => CartCubit(getIt<CartRepository>()))
+    ..registerFactory<AddressesCubit>(
+      () => AddressesCubit(getIt<AddressRepository>()),
+    )
+    ..registerFactoryParam<AddressFormCubit, String?, void>(
+      (addressId, _) =>
+          AddressFormCubit(getIt<AddressRepository>(), addressId: addressId),
+    )
+    ..registerFactory<CheckoutCubit>(
+      () => CheckoutCubit(
+        addresses: getIt<AddressRepository>(),
+        cart: getIt<CartRepository>(),
+        placeOrder: getIt<PlaceOrder>(),
+      ),
+    )
+    ..registerFactory<OrdersCubit>(() => OrdersCubit(getIt<OrderRepository>()))
+    ..registerFactoryParam<OrderDetailsCubit, String, void>(
+      (orderId, _) =>
+          OrderDetailsCubit(getIt<OrderRepository>(), orderId: orderId),
+    )
     ..registerFactory<NotificationsCubit>(
       () => NotificationsCubit(getIt<NotificationRepository>()),
     );

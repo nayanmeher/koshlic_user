@@ -53,9 +53,6 @@ class CartCubit extends Cubit<CartState> {
     await _run(() => _cart.remove(item.variant.id));
   }
 
-  /// Checkout is built in Phase 6; until then the button explains that.
-  void checkout() => _notify('Checkout is coming soon.');
-
   Future<void> _run(Future<Cart> Function() change) async {
     try {
       await change();

@@ -152,6 +152,34 @@ void main() {
     expect(synced.value, [3, 2, 1]);
   });
 
+  test('refresh reads the account again, after saves still running', () async {
+    final synced = create(userId: 'a');
+    await synced.ready();
+    final slow = Completer<void>();
+    final saving = add(synced, 2, save: () => slow.future);
+    final refreshing = synced.refresh();
+    await pumpEventQueue();
+    expect(loads, hasLength(1), reason: 'waits for the save');
+    accounts['a'] = [2, 7];
+    slow.complete();
+    await Future.wait([saving, refreshing]);
+    expect(loads.last.$2, isEmpty);
+    expect(synced.value, [2, 7]);
+  });
+
+  test('a failed refresh keeps the value, and a guest has none', () async {
+    final synced = create(userId: 'a');
+    await synced.ready();
+    loadError = Exception('offline');
+    await expectLater(synced.refresh(), throwsException);
+    expect(synced.value, [1]);
+
+    final guest = create();
+    await add(guest, 5);
+    await guest.refresh();
+    expect(guest.value, [5]);
+  });
+
   test('a failed save undoes only its own change', () async {
     final synced = create(userId: 'a');
     await synced.ready();

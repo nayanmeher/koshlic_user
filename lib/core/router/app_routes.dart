@@ -10,6 +10,27 @@ abstract final class AppRoutes {
   static const String signIn = '/sign-in';
   static const String search = '/search';
   static const String notifications = '/notifications';
+  static const String addresses = '/addresses';
+  static const String checkout = '/checkout';
+  static const String orders = '/orders';
+
+  /// Add an address, or edit the one given in [addressIdParam]. Returns the
+  /// id of the saved address.
+  static const String addressForm = '/addresses/form';
+  static const String addressIdParam = 'id';
+
+  static String addressFormPath({String? addressId}) => Uri(
+    path: addressForm,
+    queryParameters: addressId == null ? null : {addressIdParam: addressId},
+  ).toString();
+
+  /// Pattern registered with the router.
+  static const String orderDetails = '/orders/:$orderIdParam';
+  static const String orderIdParam = 'orderId';
+
+  /// Concrete location for one order.
+  static String orderDetailsPath(String orderId) =>
+      '/orders/${Uri.encodeComponent(orderId)}';
 
   /// Pattern registered with the router.
   static const String productDetails = '/product/:$productIdParam';

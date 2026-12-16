@@ -59,9 +59,4 @@ void main() {
     expect(cubit.state.notice, 'Only 1 in stock');
     expect(line(0).quantity, 1);
   });
-
-  test('checkout explains it is not available yet', () {
-    cubit.checkout();
-    expect(cubit.state.notice, 'Checkout is coming soon.');
-  });
 }

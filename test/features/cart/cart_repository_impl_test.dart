@@ -127,6 +127,14 @@ void main() {
     expect(remote.saved['user-1'], isEmpty);
   });
 
+  test('refresh shows what the account holds now', () async {
+    final repository = create();
+    await repository.add(saree, maroon);
+    remote.saved['user-1'] = {black.id: 1};
+    await repository.refresh();
+    expect(quantities(await repository.getCart()), {black.id: 1});
+  });
+
   test('quick taps in a row all count', () async {
     final repository = create();
     await repository.getCart();

@@ -58,7 +58,7 @@ class ProfileScreen extends StatelessWidget {
                     _MenuItem(
                       icon: Icons.receipt_long_outlined,
                       label: 'My orders',
-                      onTap: () => _comingSoon(context, 'Order history'),
+                      onTap: () => context.push(AppRoutes.orders),
                     ),
                     _MenuItem(
                       icon: Icons.favorite_border_rounded,
@@ -78,7 +78,7 @@ class ProfileScreen extends StatelessWidget {
                     _MenuItem(
                       icon: Icons.location_on_outlined,
                       label: 'Saved addresses',
-                      onTap: () => _comingSoon(context, 'Saved addresses'),
+                      onTap: () => context.push(AppRoutes.addresses),
                     ),
                     _MenuItem(
                       icon: Icons.notifications_none_rounded,

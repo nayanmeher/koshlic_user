@@ -47,6 +47,9 @@ Migrations live in `supabase/migrations/`, applied in file-name order:
 3. `20261216000100_catalogue_content.sql`: storefront and ranking columns,
    seasonal edits, home banners, the `product-images` bucket, and the
    `catalog_products` view the app lists products from.
+4. `20261216000200_addresses_and_orders.sql`: keeps one default address per
+   customer, and adds `place_order`, the function that turns a bag into an
+   order.
 
 `supabase/seed.sql` adds the sample catalogue (the same 24 products as
 `CatalogSampleData`). Run it on the dev project only, after signing in to the
@@ -95,8 +98,34 @@ The bag stores variants and quantities only. Prices and stock come from the
 catalogue, so quantities shrink to the stock, sold-out lines show "Sold out"
 and cost nothing, and lines whose product is off sale are hidden.
 
-Orders are not writable from the app. A server-side `place_order` function
-will create them in Phase 6, so prices and totals can't be tampered with.
+### Addresses and orders
+
+Both belong to a signed-in customer; a guest is asked to sign in. They are read
+each time their screen opens.
+
+`AddressRepositoryImpl` reads and writes `addresses`. Triggers keep exactly one
+default: the first address becomes the default, a new default replaces the old
+one, and deleting the default promotes the newest address left.
+
+Orders can't be written from the app directly. Checkout calls the
+`place_order` function with an address, the total the customer saw and a
+request id. The function reads the saved bag and current prices itself, and:
+
+- refuses with `total_changed` if its total differs from the one shown, and the
+  app then reloads the bag;
+- copies the address, names and prices into the order, so later changes don't
+  alter it;
+- removes the ordered pieces from the bag; sold-out ones stay;
+- returns the same order if the same request id is sent again.
+
+The delivery fee (Rs 79, free from Rs 999) and the limit of 10 per piece are in
+both `place_order` and the app's `Cart` and `CartItem`; change them together.
+
+Until payments exist (Phase 6) every order stays `pending`, shown as "Payment
+pending": nothing is charged and stock is not reduced. Don't launch with
+checkout in this state.
+
+`supabase/tests/rls_checks.sql` checks all of this, and rolls back what it adds.
 
 ## Sign-in (email link or code)
 

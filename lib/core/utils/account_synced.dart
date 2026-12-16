@@ -111,6 +111,25 @@ class AccountSynced<T> {
     }
   }
 
+  /// Reads a signed-in customer's value from the account again, after any
+  /// saves still running. Throws what the load threw, keeping the old value.
+  Future<void> refresh() async {
+    await ready();
+    final userId = _userId;
+    if (userId == null) return;
+    final session = _session;
+    final refreshing = _lastSave.then((_) async {
+      if (session != _session) return;
+      final loaded = await _load(userId, _empty);
+      if (session != _session) return;
+      _saved = loaded;
+      _changes.add(value);
+    });
+    // Later saves wait for this, so it can't overwrite them.
+    _lastSave = refreshing.then((_) {}, onError: (_) {});
+    await refreshing;
+  }
+
   Future<void> _loadAccount() async {
     final session = _session;
     try {

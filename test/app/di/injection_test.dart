@@ -1,7 +1,16 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:koshilc_user/features/addresses/data/repositories/address_repository_impl.dart';
+import 'package:koshilc_user/features/addresses/domain/repositories/address_repository.dart';
+import 'package:koshilc_user/features/addresses/presentation/cubit/address_form_cubit.dart';
+import 'package:koshilc_user/features/addresses/presentation/cubit/addresses_cubit.dart';
 import 'package:koshilc_user/features/cart/data/repositories/cart_repository_impl.dart';
+import 'package:koshilc_user/features/checkout/presentation/cubit/checkout_cubit.dart';
+import 'package:koshilc_user/features/orders/data/repositories/order_repository_impl.dart';
+import 'package:koshilc_user/features/orders/domain/repositories/order_repository.dart';
+import 'package:koshilc_user/features/orders/presentation/cubit/order_details_cubit.dart';
+import 'package:koshilc_user/features/orders/presentation/cubit/orders_cubit.dart';
 import 'package:koshilc_user/features/cart/domain/repositories/cart_repository.dart';
 import 'package:koshilc_user/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:koshilc_user/features/catalog/data/repositories/in_memory_product_repository.dart';
@@ -100,6 +109,11 @@ void main() {
       getIt<WishlistCubit>(),
       getIt<CartCubit>(),
       getIt<NotificationsCubit>(),
+      getIt<AddressesCubit>(),
+      getIt<AddressFormCubit>(),
+      getIt<CheckoutCubit>(),
+      getIt<OrdersCubit>(),
+      getIt<OrderDetailsCubit>(param1: 'o-1'),
       getIt<ProductDetailsCubit>(param1: 'sbp-001'),
       getIt<VendorStorefrontCubit>(param1: 'v-1'),
       getIt<ProductListingCubit>(
@@ -136,5 +150,7 @@ void main() {
     expect(getIt<PromotionRepository>(), isA<PromotionRepositoryImpl>());
     expect(getIt<WishlistRepository>(), isA<WishlistRepositoryImpl>());
     expect(getIt<CartRepository>(), isA<CartRepositoryImpl>());
+    expect(getIt<AddressRepository>(), isA<AddressRepositoryImpl>());
+    expect(getIt<OrderRepository>(), isA<OrderRepositoryImpl>());
   });
 }

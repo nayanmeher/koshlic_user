@@ -3,6 +3,7 @@ import 'package:koshilc_user/app/app.dart';
 import 'package:koshilc_user/app/di/injection.dart';
 import 'package:koshilc_user/app/router/app_router.dart';
 import 'package:koshilc_user/core/router/app_routes.dart';
+import 'package:koshilc_user/features/addresses/domain/repositories/address_repository.dart';
 import 'package:koshilc_user/features/auth/domain/repositories/auth_repository.dart';
 import 'package:koshilc_user/features/auth/presentation/cubit/sign_in_cubit.dart';
 import 'package:koshilc_user/features/cart/domain/repositories/cart_repository.dart';
@@ -29,6 +30,7 @@ OnboardingRepository registerTestDependencies({
   ProductRepository? productRepository,
   WishlistRepository? wishlistRepository,
   CartRepository? cartRepository,
+  AddressRepository? addressRepository,
 }) {
   final repository = onboardingRepository ?? InMemoryOnboardingRepository();
   getIt
@@ -51,6 +53,7 @@ OnboardingRepository registerTestDependencies({
     products: productRepository,
     wishlist: wishlistRepository,
     cart: cartRepository,
+    addresses: addressRepository,
     searchHistory: InMemorySearchHistoryRepository(),
   );
   return repository;

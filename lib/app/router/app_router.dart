@@ -3,11 +3,17 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/widgets.dart';
+import '../../features/addresses/presentation/cubit/address_form_cubit.dart';
+import '../../features/addresses/presentation/cubit/addresses_cubit.dart';
+import '../../features/addresses/presentation/pages/address_form_screen.dart';
+import '../../features/addresses/presentation/pages/addresses_screen.dart';
 import '../../features/auth/presentation/cubit/sign_in_cubit.dart';
 import '../../features/auth/presentation/pages/sign_in_screen.dart';
 import '../../features/cart/presentation/cubit/cart_cubit.dart';
 import '../../features/cart/presentation/pages/cart_screen.dart';
 import '../../features/catalog/domain/entities/product_query.dart';
+import '../../features/checkout/presentation/cubit/checkout_cubit.dart';
+import '../../features/checkout/presentation/pages/checkout_screen.dart';
 import '../../features/explore/presentation/cubit/explore_cubit.dart';
 import '../../features/explore/presentation/pages/explore_screen.dart';
 import '../../features/home/presentation/cubit/home_cubit.dart';
@@ -16,6 +22,10 @@ import '../../features/notifications/presentation/cubit/notifications_cubit.dart
 import '../../features/notifications/presentation/pages/notifications_screen.dart';
 import '../../features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import '../../features/onboarding/presentation/pages/onboarding_screen.dart';
+import '../../features/orders/presentation/cubit/order_details_cubit.dart';
+import '../../features/orders/presentation/cubit/orders_cubit.dart';
+import '../../features/orders/presentation/pages/order_details_screen.dart';
+import '../../features/orders/presentation/pages/orders_screen.dart';
 import '../../features/product_details/presentation/cubit/product_details_cubit.dart';
 import '../../features/product_details/presentation/pages/product_details_screen.dart';
 import '../../features/product_listing/presentation/cubit/product_listing_cubit.dart';
@@ -120,6 +130,45 @@ abstract final class AppRouter {
           builder: (context, state) => BlocProvider(
             create: (_) => getIt<SignInCubit>(),
             child: const SignInScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.addresses,
+          builder: (context, state) => BlocProvider(
+            create: (_) => getIt<AddressesCubit>()..load(),
+            child: const AddressesScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.addressForm,
+          builder: (context, state) => BlocProvider(
+            create: (_) => getIt<AddressFormCubit>(
+              param1: state.uri.queryParameters[AppRoutes.addressIdParam],
+            )..load(),
+            child: const AddressFormScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.checkout,
+          builder: (context, state) => BlocProvider(
+            create: (_) => getIt<CheckoutCubit>()..load(),
+            child: const CheckoutScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.orders,
+          builder: (context, state) => BlocProvider(
+            create: (_) => getIt<OrdersCubit>()..load(),
+            child: const OrdersScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.orderDetails,
+          builder: (context, state) => BlocProvider(
+            create: (_) => getIt<OrderDetailsCubit>(
+              param1: state.pathParameters[AppRoutes.orderIdParam]!,
+            )..load(),
+            child: const OrderDetailsScreen(),
           ),
         ),
         StatefulShellRoute.indexedStack(

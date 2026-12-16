@@ -23,6 +23,9 @@ class InMemoryCartRepository implements CartRepository {
   Future<Cart> getCart() async => _cart;
 
   @override
+  Future<void> refresh() async {}
+
+  @override
   Future<Cart> add(
     Product product,
     ProductVariant variant, {

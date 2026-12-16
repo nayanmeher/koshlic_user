@@ -41,6 +41,9 @@ class CartRepositoryImpl implements CartRepository {
   }
 
   @override
+  Future<void> refresh() => _cart.refresh();
+
+  @override
   Future<Cart> add(
     Product product,
     ProductVariant variant, {

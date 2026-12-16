@@ -5,6 +5,7 @@ export 'app_loading_indicator.dart';
 export 'brand_wordmark.dart';
 export 'feature_placeholder_view.dart';
 export 'ikat_pattern.dart';
+export 'price_breakdown_card.dart';
 export 'price_tag.dart';
 export 'product_card.dart';
 export 'product_image.dart';

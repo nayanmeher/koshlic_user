@@ -9,6 +9,10 @@ abstract interface class CartRepository {
 
   Future<Cart> getCart();
 
+  /// Reads the saved bag again with today's prices and stock. Does nothing
+  /// for a guest.
+  Future<void> refresh();
+
   /// Adds [quantity] of [variant], merging with an existing line. The line
   /// is capped at the stock and at `CartItem.maxQuantity`.
   Future<Cart> add(Product product, ProductVariant variant, {int quantity = 1});

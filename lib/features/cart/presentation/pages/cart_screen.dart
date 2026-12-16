@@ -98,7 +98,13 @@ class CartScreen extends StatelessWidget {
             },
           ),
           bottomNavigationBar: state.status == CartStatus.ready && !cart.isEmpty
-              ? _CheckoutBar(cart: cart, onCheckout: cubit.checkout)
+              ? _CheckoutBar(
+                  cart: cart,
+                  // Nothing to buy when every piece has sold out.
+                  onCheckout: cart.itemCount == 0
+                      ? null
+                      : () => context.push(AppRoutes.checkout),
+                )
               : null,
         );
       },
@@ -203,7 +209,7 @@ class _CheckoutBar extends StatelessWidget {
   const _CheckoutBar({required this.cart, required this.onCheckout});
 
   final Cart cart;
-  final VoidCallback onCheckout;
+  final VoidCallback? onCheckout;
 
   @override
   Widget build(BuildContext context) {

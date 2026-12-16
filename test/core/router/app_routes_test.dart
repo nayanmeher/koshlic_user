@@ -18,6 +18,11 @@ void main() {
         AppRoutes.notifications,
         AppRoutes.vendorStorefront,
         AppRoutes.productListing,
+        AppRoutes.addresses,
+        AppRoutes.addressForm,
+        AppRoutes.checkout,
+        AppRoutes.orders,
+        AppRoutes.orderDetails,
       ];
       expect(paths.toSet(), hasLength(paths.length));
       expect(paths.every((p) => p.startsWith('/')), isTrue);
@@ -39,6 +44,16 @@ void main() {
       expect(AppRoutes.vendorStorefront, '/vendor/:vendorId');
       expect(AppRoutes.vendorStorefrontPath('v-1'), '/vendor/v-1');
       expect(AppRoutes.vendorStorefrontPath('a b'), '/vendor/a%20b');
+    });
+
+    test('address form and order paths', () {
+      expect(AppRoutes.addressFormPath(), AppRoutes.addressForm);
+      expect(
+        AppRoutes.addressFormPath(addressId: 'a-1'),
+        '/addresses/form?id=a-1',
+      );
+      expect(AppRoutes.orderDetails, '/orders/:orderId');
+      expect(AppRoutes.orderDetailsPath('o-1'), '/orders/o-1');
     });
 
     test('productListingPath carries only the parameters given', () {
